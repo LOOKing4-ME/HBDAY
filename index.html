@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Төрсөн өдрийн нислэг</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Oswald:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender and playful: a private birthday gift
+   IDEA a boarding pass from Ulaanbaatar to Italy; tearing the stub boards the flight, and the flight is a run of stories
+   PICTURE the pass itself, then full-screen stories of their own photos and clips, ending on a return ticket for next summer
+   COLOUR night wine #2a0b16, ticket blush #fff4f5, ink #3a1220, rose #d6496b, gold #d4a24c
+   TYPE Oswald for ticket print, Caveat for handwritten notes, Nunito for small text
+   LAYOUT one centred phone-sized column on every screen; the pass fills it, then the story frame fills it */
+:root{color-scheme:dark;--bg:#2a0b16;--paper:#fff4f5;--ink:#3a1220;--rose:#d6496b;--gold:#d4a24c;--soft:#8a5a66}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 20%,#4a1227,var(--bg) 65%);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.view{position:fixed;inset:0;display:none;place-items:safe center;padding:16px;overflow-y:auto}
+[data-view=ticket] #ticketView,[data-view=story] #storyView{display:grid}
+/* ticket */
+.pass{width:min(100%,400px);color:var(--ink);filter:drop-shadow(0 26px 40px #0009);transition:transform .9s cubic-bezier(.5,0,.75,0),opacity .9s}
+.main{background:var(--paper);border-radius:18px 18px 0 0;overflow:hidden}
+.band{background:var(--rose);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.band b{font:700 18px Oswald,sans-serif;letter-spacing:.02em}
+.band span{font-size:13px;opacity:.9}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:20px 20px 6px}
+.route div:last-child{text-align:right}
+.code{font:700 46px/1 Oswald,sans-serif}
+.city{font-size:13px;color:var(--soft)}
+.route svg{width:64px;height:30px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:14px 20px 18px}
+.grid .wide{grid-column:1/-1}
+.lab{font-size:12px;color:var(--soft)}
+.val{font:500 18px/1.2 Oswald,sans-serif;white-space:nowrap}
+.val.hand{font:700 28px/1 Caveat,cursive;color:var(--rose);white-space:normal}
+.perf{height:22px;background:radial-gradient(circle at 0 50%,#0000 11px,var(--paper) 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 11px,var(--paper) 12px) right/51% 100% no-repeat;position:relative}
+.perf::after{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed #3a122040}
+.stub{background:var(--paper);border-radius:0 0 18px 18px;padding:14px 20px 20px;display:grid;gap:12px;transition:transform .8s cubic-bezier(.4,0,.7,.2),opacity .8s;transform-origin:20% 0}
+.bars{height:46px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#0000 2px 4px,var(--ink) 4px 7px,#0000 7px 9px,var(--ink) 9px 10px,#0000 10px 13px)}
+#board{background:var(--ink);color:#fff;border:0;border-radius:12px;min-height:52px;font-weight:700;font-size:17px}
+#board:hover{background:#561a30}
+.hint{text-align:center;font-size:13px;color:#e9b9c3;margin:14px 0 0}
+.torn .stub{transform:translateY(60px) rotate(-14deg);opacity:0}
+.flying .pass{transform:translateY(-110vh) rotate(-6deg);opacity:0}
+/* story */
+.phone{position:relative;width:min(100%,430px);height:min(100%,860px);border-radius:18px;overflow:hidden;background:#12060b;box-shadow:0 30px 60px -20px #000c;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;inset:0}
+.stage .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.55)}
+.stage .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage .fg.cover{object-fit:cover}
+@keyframes inNext{from{opacity:0;transform:translateX(7%) scale(1.04)}to{opacity:1;transform:none}}
+@keyframes inPrev{from{opacity:0;transform:translateX(-7%) scale(1.04)}to{opacity:1;transform:none}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.stage .in-next{animation:inNext .55s cubic-bezier(.2,.7,.2,1) both}
+.stage .in-prev{animation:inPrev .55s cubic-bezier(.2,.7,.2,1) both}
+.stage .fg.kb.in-next{animation:inNext .55s cubic-bezier(.2,.7,.2,1) both,kb 10s .55s linear both}
+.stage .fg.kb.in-prev{animation:inPrev .55s cubic-bezier(.2,.7,.2,1) both,kb 10s .55s linear both}
+.stage .bg{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0}}
+.paused .stage *{animation-play-state:paused}
+.shade{position:absolute;inset:0;background:linear-gradient(#000a,#0000 22%,#0000 52%,#000d);pointer-events:none}
+.prog{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:3px;z-index:3}
+.prog span{flex:1;height:3px;border-radius:2px;background:#ffffff4d;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff}
+.head{position:absolute;top:22px;left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:3}
+.head img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.who{flex:1;line-height:1.2;text-shadow:0 1px 3px #0008}
+.who b{display:block;font-size:15px}
+.who small{font-size:12px;opacity:.85}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:#0000;color:#fff;display:grid;place-items:center}
+.icon svg{width:22px;height:22px}
+.cap{position:absolute;left:20px;right:20px;bottom:max(34px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:start;gap:8px;pointer-events:none}
+.chip{font:500 14px Oswald,sans-serif;background:#ffffffe6;color:var(--ink);padding:3px 10px;border-radius:6px;white-space:nowrap}
+.note{font:700 clamp(28px,7.5vw,36px)/1.1 Caveat,cursive;background:var(--paper);color:var(--ink);padding:6px 14px 8px;border-radius:10px;transform:rotate(-2deg);box-shadow:0 8px 18px #0006;max-width:100%}
+.poem{margin:0;font:700 clamp(26px,7vw,32px)/1.22 Caveat,cursive;color:#fff;text-shadow:0 2px 10px #000c,0 1px 2px #000;text-wrap:balance;animation:rise .9s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.tip{position:absolute;inset:auto 0 50% 0;text-align:center;z-index:4;pointer-events:none;transition:opacity .6s}
+.tip span{background:#000a;padding:8px 14px;border-radius:99px;font-size:14px}
+.paused-mark{position:absolute;top:66px;left:0;right:0;text-align:center;font-size:13px;opacity:0;z-index:3;transition:opacity .2s}
+.paused .paused-mark{opacity:.9}
+/* text stories */
+.txt{position:absolute;inset:0;padding:84px 26px 40px;overflow-y:auto;background:radial-gradient(circle at 30% 20%,#7a1f3b,#3a0d1d 70%);display:grid;align-content:center}
+.txt h2{font:700 clamp(40px,11vw,54px)/1 Caveat,cursive;color:#f1c77a;margin:0 0 14px}
+.txt p{font:600 clamp(20px,5.4vw,23px)/1.4 Caveat,cursive;margin:0 0 10px;color:#fbe8ea}
+.txt .sig{text-align:right;color:#f1c77a;font-size:26px}
+.verse p{font-size:clamp(25px,7vw,30px);line-height:1.35;animation:rise .9s ease-out both}
+.ret{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px 18px;margin:18px 0 0;transform:rotate(-1.5deg)}
+.ret .route{padding:6px 0}
+.ret .code{font-size:38px}
+.acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.acts button{flex:1;min-height:48px;border-radius:12px;border:1px solid #f1c77a88;background:#ffffff14;color:#fff;font-weight:700}
+@media(max-width:480px){.view{padding:0}.phone{width:100%;height:100%;border-radius:0}#ticketView{padding:16px}}
+@media(prefers-reduced-motion:reduce){.pass,.stub{transition:none}.poem,.stage *{animation:none!important}}
+</style>
+</head>
+<body data-view="ticket">
+
+<section class="view" id="ticketView" aria-label="Онгоцны тасалбар">
+  <div>
+    <div class="pass" id="pass">
+      <div class="main">
+        <div class="band"><b>ХАЙРЫН НИСЛЭГ</b><span>Төрсөн өдрийн тусгай нислэг</span></div>
+        <div class="route">
+          <div><div class="code">ULN</div><div class="city">Улаанбаатар</div></div>
+          <svg viewBox="0 0 64 30" aria-hidden="true"><path d="M4 22 Q32 2 60 22" fill="none" stroke="#d6496b" stroke-width="2" stroke-dasharray="2 5"/><path d="M26 10l10-2 6-5 2 1-3 6 7 2-1 2-8-1-4 5-2-1 1-5-8 1z" fill="#3a1220"/></svg>
+          <div><div class="code">ITA</div><div class="city">Итали</div></div>
+        </div>
+        <div class="grid">
+          <div class="wide"><div class="lab">Зорчигч</div><div class="val hand">Хамгийн хайртай хүн минь</div></div>
+          <div><div class="lab">Нислэг</div><div class="val">HB 2026</div></div>
+          <div><div class="lab">Гарц</div><div class="val">20</div></div>
+          <div><div class="lab">Суудал</div><div class="val">Зүрхэнд</div></div>
+          <div><div class="lab">Зэрэглэл</div><div class="val">Онцгой</div></div>
+          <div><div class="lab">Ачаа</div><div class="val">Дурсамж</div></div>
+          <div><div class="lab">Цагийн зөрүү</div><div class="val">7 цаг</div></div>
+        </div>
+      </div>
+      <div class="perf"></div>
+      <div class="stub">
+        <div class="bars" aria-hidden="true"></div>
+        <button id="board" type="button">Тасалбараа урж, онгоцонд суух</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="storyView" aria-label="Сторис">
+  <div class="phone" id="phone">
+    <div class="stage" id="stage"></div>
+    <div class="shade"></div>
+    <div class="prog" id="prog"></div>
+    <div class="head">
+      <img src="img/instax.jpg" alt="">
+      <div class="who"><b>Бархас</b></div>
+      <button class="icon act" id="music" type="button" aria-label="Хөгжим унтраах"></button>
+      <button class="icon act" id="close" type="button" aria-label="Тасалбар руу буцах"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="paused-mark">Түр зогссон</div>
+    <div class="cap" id="cap"></div>
+  </div>
+</section>
+
+<script>
+{
+const ST=[
+ {k:'img',s:'img/park.jpg',t:'Би чамд бороо орохгүй амьдралыг амлаж чадахгүй.',c:'Ногоон зун, бид хоёр',cover:1},
+ {k:'img',s:'img/old2012.jpg',t:'Өвдөлт хэзээ ч хүрээгүй зүрхийг амлаж чадахгүй.',p:'2012.02.04',c:'Хуучин нэгэн дурсамж'},
+ {k:'img',s:'img/booth.jpg',t:'Зам бүр гэрэлтэй байна гэж амлаж чадахгүй.',p:'2026.07.31',c:'Найман хүрээ, найман инээмсэглэл'},
+ {k:'img',s:'img/sleepy.jpg',t:'Амьдралын бүлэг бүр гэрлээр дүүрэн байна гэж ч амлаж чадахгүй.',c:'Намайг унтаж байхад'},
+ {k:'vid',s:'vid/river.mp4',po:'img/river-first.jpg',t:'Гэхдээ өвөл ирж, хүйтэн салхи үлээх үед ядарсан хуруунууд чинь миний гарыг түшиг болгон мэдрээсэй.',p:'Голын эрэг',c:'Хотоос гарсан тэр өдөр'},
+ {k:'img',s:'img/fire1.jpg',t:'Харанхуй нөмөрч, одод тэнгэрээс алга болох үед миний дуу хоолой чамд «Би энд байна» гэж шивнэдэг байгаасай.',p:'Галын дэргэд',c:'Мөрөн дээр минь'},
+ {k:'img',s:'img/fire2.jpg',t:'Дэлхий ертөнц хүнд санагдаж, зүрх чинь суларах үед миний мөр чиний хайж байсан тайвшрал байгаасай.',p:'Галын дэргэд',c:'Шөнө дөл болтол'},
+ {k:'img',s:'img/tunnel.jpg',t:'Шуурга биднийг хүрээлж, тэнгэр саарах үед миний хайр чамд замыг чинь заах хоргодох газар байгаасай.',c:'Гар хөтлөлцөөд',cover:1},
+ {k:'img',s:'img/selfie.jpg',t:'Би чамд төгс амьдрал, алдаагүй маргаашийг амлаж чадахгүй.',c:'Хамгийн хөөрхөн царай'},
+ {k:'vid',s:'vid/princess.mp4',po:'img/princess-first.jpg',t:'Гэхдээ баяр баясал, зовлон гунигийн аль алинд нь би чиний хажууд зогсоно гэдгээ амлаж чадна.',c:'Миний гүнж',cover:1},
+ {k:'img',s:'img/gate.jpg',t:'Нулимс бүрийг, сорилт бүрийг туулсан ч би чамайг олно.',p:'Гарц 20',c:'Шинэ адал явдал руу',cover:1},
+ {k:'vid',s:'vid/plane.mp4',po:'img/plane-first.jpg',t:'Чи надаас хэр ойрхон, хэр хол байхаас үл хамаарна.',p:'Хөөрөлт',c:'Чиний онгоц үүлэн дундуур'},
+ {k:'img',s:'img/call1.jpg',t:'Учир нь хайр гэдэг тэнгэр цэлмэг, нар гийсэн үед л чамайг сонгох биш.',p:'ULN ↔ ITA',c:'Дэлгэцийн цаана ч хамтдаа'},
+ {k:'img',s:'img/call3.jpg',t:'Шуурга ирэх үед ч гараас чинь атгахыг хэлдэг.',p:'ULN ↔ ITA',c:'Бидний кино үдэш',cover:1},
+ {k:'img',s:'img/call2.jpg',t:'Зүрх минь хэрхэн цохилохоо санаж байгаа цагт би чамайг дахин сонгох болно.',p:'ULN ↔ ITA',c:'Унтахын өмнөх яриа',cover:1},
+ {k:'img',s:'img/heart.jpg',t:'Бидний сүнс дахин учрах амьдрал бүрт би чамайг дахин сонгох болно.',p:'ULN ↔ ITA',c:'Хоёр хагас, нэг зүрх'},
+ {k:'verse',v:0,d:10000},
+ {k:'verse',v:1,d:10000},
+ {k:'verse',v:2,d:10000},
+ {k:'verse',v:3,d:10000},
+ {k:'verse',v:4,d:10000},
+ {k:'letter',d:16000},
+ {k:'ret'}
+];
+const body=document.body,pass=document.getElementById('pass'),stage=document.getElementById('stage'),prog=document.getElementById('prog'),cap=document.getElementById('cap'),phone=document.getElementById('phone'),muteBtn={innerHTML:'',setAttribute(){}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SOUND_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SOUND_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+let i=0,elapsed=0,last=0,paused=false,muted=false,vid=null,raf=0;
+const setMute=m=>{muted=m;muteBtn.innerHTML=m?SOUND_OFF:SOUND_ON;muteBtn.setAttribute('aria-label',m?'Дуу асаах':'Дуу унтраах');if(vid)vid.muted=m};
+setMute(true);
+prog.innerHTML=ST.map(()=>'<span><i></i></span>').join('');
+const fills=[...prog.querySelectorAll('i')];
+
+const VERSES=[["Хоёр хотын хооронд", "Хол зам сунаж байна.", "Харин зүрх минь өглөө бүр", "Хамгийн түрүүнд чам руу явна."], ["Арван сард чи хол ниссэн,", "Ажигхан зүрх минь хамт ниссэн.", "Амьдралын хамгийн урт хүлээлтийг", "Алхам алхмаар тэвчин туулна."], ["Миний тэнгэрт мандсан нар", "Мөнөөх долоон цагийн дараа чам дээр очно.", "Миний илгээсэн дулаан бүр", "Мөн тэр нартай хамт чамд хүрнэ."], ["Өдөр бүрийг тоолон хүлээж,", "Өнгөрсөн хоногоо зурж хасна.", "Өвөртөө чамайг тэврэх өдрийг", "Өөрөө ч тэсэлгүй мөрөөднө."], ["Нэг цагийн бүсэд бид амьдардаггүй ч", "Нэгнээ санах сэтгэл нэг.", "Нэгнээ хайрлах хайранд", "Нэг ч минутын зөрүү байхгүй."]];
+const letterHTML=`<div class="txt"><h2>Төрсөн өдрийн мэнд хүргэе, хайрт минь</h2>
+<p>Хажууд чинь байж тэврээд мэндчилж чадахгүй ч бидний дурсамжуудыг цуглуулаад чам руу нисгэлээ.</p>
+<p>Чамайг үдсэн өдрөөс хойш өдөр бүр санаж байна. Гэхдээ дэлгэцийн цаанаас хамт кино үзэж, шөнө дөл болтол ярьдаг мөчүүд маань намайг үргэлж чамтай ойр байлгадаг.</p>
+<p>Өөр улсад зоригтой амьдарч байгаад чинь бахархаж байна. Ирэх жил чамд эрүүл энх, аз жаргал, хүссэн бүхэн чинь биелэхийг хүсье.</p>
+<p class="sig">Чамд хайртай, Бархас</p></div>`;
+const retHTML=`<div class="txt"><h2>Буцах нислэг</h2>
+<p>Энэ удаад бол буцах тасалбар. Би энд чамайг хүлээж байна.</p>
+<div class="ret"><div class="route"><div><div class="code">ITA</div><div class="city">Итали</div></div>
+<svg viewBox="0 0 64 30" width="56" height="26" aria-hidden="true"><path d="M4 22 Q32 2 60 22" fill="none" stroke="#d6496b" stroke-width="2" stroke-dasharray="2 5"/></svg>
+<div style="text-align:right"><div class="code">ULN</div><div class="city">Улаанбаатар</div></div></div>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px"><div><div class="lab">Хэзээ</div><div class="val">Ирэх зун</div></div><div><div class="lab">Угтах хүн</div><div class="val">Би</div></div><div><div class="lab">Суудал</div><div class="val">Тэврэлтэнд</div></div></div></div>
+<div class="acts"><button type="button" class="act" id="again">Дахин үзэх</button><button type="button" class="act" id="toTicket">Тасалбар руу</button></div></div>`;
+
+const blobs={};
+ST.filter(s=>s.k==='vid').forEach(s=>{fetch(s.s).then(r=>r.ok?r.blob():null).then(b=>{if(b)blobs[s.s]=URL.createObjectURL(b)}).catch(()=>{})});
+ST.forEach(s=>{if(s.po){const im=new Image();im.src=s.po}});
+const stopVid=()=>{if(vid){vid.pause();vid=null}};
+const show=n=>{
+  const dir=n>=i?1:-1;
+  stopVid();i=Math.max(0,Math.min(ST.length-1,n));elapsed=0;last=performance.now();
+  const s=ST[i];
+  fills.forEach((f,k)=>f.style.width=k<i?'100%':'0%');
+  cap.innerHTML='';
+  if(s.k==='img'){
+    stage.innerHTML=`<img class="bg" src="${s.s}" alt=""><img class="fg${s.cover?' cover':''}" src="${s.s}" alt="">`;
+  }else if(s.k==='vid'){
+    stage.innerHTML=`<img class="bg" src="${s.po}" alt=""><video class="fg${s.cover?' cover':''}" src="${blobs[s.s]||s.s}" poster="${s.po}" muted playsinline preload="auto"></video>`;
+    vid=stage.querySelector('video');vid.muted=true;
+    vid.addEventListener('ended',()=>show(i+1));
+    vid.play().catch(()=>{setMute(true);vid&&vid.play().catch(()=>{})});
+  }else{
+    if(s.k==='verse'){
+      const box=document.createElement('div');box.className='txt verse';
+      const pp=document.createElement('p');
+      VERSES[s.v].forEach((ln,k)=>{if(k)pp.append(document.createElement('br'));pp.append(ln)});
+      box.append(pp);stage.replaceChildren(box);
+    }else stage.innerHTML=s.k==='letter'?letterHTML:retHTML;
+  }
+  if(s.k==='ret'){
+    document.getElementById('again').addEventListener('click',()=>show(0));
+    document.getElementById('toTicket').addEventListener('click',toTicket);
+  }
+  if(s.t){const el=document.createElement('p');el.className='poem';el.textContent=s.t;cap.append(el)}
+  stage.querySelectorAll('.fg,.txt').forEach(el=>{el.classList.add(dir>0?'in-next':'in-prev');if(el.tagName==='IMG')el.classList.add('kb')});
+  const nx=ST[i+1];if(nx&&(nx.s||nx.po)){const im=new Image();im.src=nx.po||nx.s;}
+};
+const tick=t=>{
+  raf=requestAnimationFrame(tick);
+  const dt=t-last;last=t;
+  if(body.dataset.view!=='story'||paused)return;
+  const s=ST[i];let f=0;
+  if(s.k==='vid'){if(vid&&vid.duration)f=vid.currentTime/vid.duration}
+  else if(s.k==='ret'){f=1}
+  else{elapsed+=dt;f=elapsed/(s.d||Math.max(5500,(s.t||'').length*80));if(f>=1){show(i+1);return}}
+  fills[i].style.width=Math.min(100,f*100)+'%';
+};
+
+const setPause=p=>{paused=p;phone.classList.toggle('paused',p);if(vid){p?vid.pause():vid.play().catch(()=>{})}};
+let downAt=0,downX=0;
+phone.addEventListener('pointerdown',e=>{if(e.target.closest('.act'))return;downAt=performance.now();downX=e.clientX;setTimeout(()=>{if(downAt)setPause(true)},220)});
+phone.addEventListener('pointerup',e=>{
+  if(e.target.closest('.act')||!downAt)return;
+  const held=performance.now()-downAt;downAt=0;
+  if(paused)setPause(false);
+  if(held<220){
+    const r=phone.getBoundingClientRect();
+    if(downX-r.left<r.width*0.3)show(i-1);else if(ST[i].k!=='ret')show(i+1);
+  }
+});
+phone.addEventListener('pointercancel',()=>{downAt=0;if(paused)setPause(false)});
+phone.addEventListener('contextmenu',e=>e.preventDefault());
+
+
+const Music=(()=>{
+  const au=new Audio('audio/song.m4a');au.loop=true;au.preload='auto';au.volume=1;
+  let on=false,fade=0;
+  const ramp=(to,ms,done)=>{clearInterval(fade);const from=au.volume,t0=performance.now();fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);au.volume=from+(to-from)*k;if(k>=1){clearInterval(fade);done&&done()}},40)};
+  return{
+    start(){au.currentTime=0;au.volume=0;const pr=au.play();on=true;if(pr)pr.catch(()=>{on=false;paintMusic()});ramp(1,1500)},
+    resume(){au.volume=0;au.play().catch(()=>{});on=true;ramp(1,800)},
+    stop(){on=false;ramp(0,600,()=>au.pause())},
+    get on(){return on}
+  };
+})();
+const musicBtn=document.getElementById('music');
+const NOTE_ON='<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="17.5" cy="16" r="2.6" fill="#fff"/></svg>';
+const NOTE_OFF=NOTE_ON.replace('</svg>','<path d="M3 3l18 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>');
+const paintMusic=()=>{musicBtn.innerHTML=Music.on?NOTE_ON:NOTE_OFF;musicBtn.setAttribute('aria-label',Music.on?'Хөгжим унтраах':'Хөгжим асаах')};
+musicBtn.addEventListener('click',()=>{Music.on?Music.stop():Music.resume();paintMusic()});
+paintMusic();
+const toTicket=()=>{stopVid();Music.stop();paintMusic();body.dataset.view='ticket';document.getElementById('ticketView').classList.remove('torn','flying');document.getElementById('board').focus()};
+document.getElementById('close').addEventListener('click',toTicket);
+document.getElementById('board').addEventListener('click',()=>{
+  const tv=document.getElementById('ticketView');
+  Music.start();paintMusic();
+  const go=()=>{body.dataset.view='story';show(0)};
+  if(reduce){go();return}
+  tv.classList.add('torn');
+  setTimeout(()=>tv.classList.add('flying'),650);
+  setTimeout(go,1500);
+});
+document.addEventListener('keydown',e=>{
+  if(body.dataset.view!=='story')return;
+  if(e.key==='ArrowRight'){e.preventDefault();if(ST[i].k!=='ret')show(i+1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();show(i-1)}
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();setPause(!paused)}
+  if(e.key==='Escape')toTicket();
+});
+raf=requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
